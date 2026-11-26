@@ -1,11 +1,12 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   compiler: {
     styledComponents: true,
   },
   images: {
-    domains: ['185.178.47.249', 'kvaks-backend.pushkeen.ru']
+    remotePatterns: [{ protocol: 'https', hostname: 'kveks-backend.pushkeen.ru' }]
   },
   reactStrictMode: true,
 };

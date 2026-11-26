@@ -1,22 +1,38 @@
+name: kveks-app
+
 services:
-  duolingo-app:
-    image: pushkeen/duolingo-app:dev
-    container_name: duolingo-app
+  kveks-app:
+    image: ${KVEKS_APP_IMAGE:-pushkeen/duolingo-app:main}
+    init: true
     restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-    ports:
-      - 1928:3000
+    expose:
+      - "3000"
     networks:
-      - web-app-network
+      - sites-network
+      - nginx-proxy-manager
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 200
+    mem_limit: 1024m
+    cpus: "1.5"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 networks:
-  web-app-network:
+  sites-network:
     external: true
-    driver: bridge
+  nginx-proxy-manager:
+    external: true

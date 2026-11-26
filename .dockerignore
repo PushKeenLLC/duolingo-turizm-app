@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+node_modules
+.next
+storage
+.env
+.env.*
+*.log
+README.md
